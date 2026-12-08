@@ -1,1 +1,5 @@
 build/
+#annoying swap files
+*.sw[a-p]
+*~
+*.un~
