@@ -57,5 +57,4 @@ int get_operator_weight(char op);
  * */
 char* is_parenthasis(char character);
 
-
 #endif
