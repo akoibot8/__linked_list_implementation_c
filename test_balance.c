@@ -17,6 +17,8 @@ int main() {
     assert(check_balance("<]") == false);
     assert(check_balance("><") == false);
     assert(check_balance("<(>)") == false); // Interleaved / crossing with <>
+    assert(check_balance(")(") == false); // Interleaved / crossing with <>
+
 
     // 3. Structural Deception (4-Way Nesting & Deceptive Shapes)
     assert(check_balance("(()))(") == false);              // Equal counts, dips negative mid-way

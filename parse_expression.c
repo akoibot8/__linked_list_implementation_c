@@ -5,7 +5,7 @@
 #include "parse_expression.h"
 #include "linked_list_array.h"
 
-/*
+/* DONE
  * TODO: Handle the parenthasis case where parenthasis are present within the passed expression
  *	^^ as of right now we just do not allow the handler to pass through an expression containing parenthasis and having to handle the 
  *	case right this instant would result in bad implementation!
