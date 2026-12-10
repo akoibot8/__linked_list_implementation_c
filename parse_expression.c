@@ -15,6 +15,11 @@
 
 int is_operator(int character)
 {
+    if (character == '\0')
+    {
+        return 0;
+    }
+
     return strchr("*-+/", character) != NULL;
     //return (char[]){'*', '-', '+', '/'}[character]? 1 : 0;
 }
@@ -24,9 +29,11 @@ char* is_parenthasis(char character)
 	if (character == 0)
 	{
 		printf("You must explicitly pass through a valid character, you passed -> %c\n", character);
-		return 0;
+		return "__test_invalid__";
 	}
 
+
+    printf("character -> %c\n", character);
 	switch (character)
 	{
 		case '(': return "opening";
@@ -53,7 +60,8 @@ int get_operator_weight(char op)
 
 int is_of_higher_order(char char_1, char char_2)
 {
-    return get_operator_weight(char_1) > get_operator_weight(char_2);
+    if (char_1 == '^' && char_2 == '^') return 0;
+    return get_operator_weight(char_1) >= get_operator_weight(char_2);
 }
 
 char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
@@ -61,6 +69,7 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
     if (expr == NULL)
     {
         printf("%s\n", "you cannot parse an expression that's null...");
+        return 0;
     }
     if (!strcmp(parse_operation_type, "postfix") && !strcmp(parse_operation_type, "prefix"))
     {
@@ -82,80 +91,88 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
     {
         for (int i = 0; i < expr_len;i++)
         {
-
-	    char* is_parenthasis_and_type = is_parenthasis(expr[i]);
-            if (is_operator(expr[i]) || is_parenthasis_and_type != NULL)
+            if (is_operator(expr[i]))
             {
-		// Here we're going to check if the operators a parenthasis before we parse it.
-		// we do this here because parenthasis (if closing) must then remove all prior parenthasis from the array before they can move on
+                // Here we're going to check if the operators a parenthasis before we parse it.
+                // we do this here because parenthasis (if closing) must then remove all prior parenthasis from the array before they can move on
 
-		/*printf("ip->%s",
-			""
+                /*printf("ip->%s",
+                    ""
 
-			is_parenthasis_and_type
-		) */
-		if (strcmp(is_parenthasis_and_type,"__test_invalid__") !=0)
-		{
-			printf("%s\n",is_parenthasis_and_type);
-			if (strcmp(is_parenthasis_and_type,"opening") == 0)
-			{
-				printf("pushing opening\n");
-				push(my_array,'('); // if its an opening parenthasis then push it
-			} 
-			else
-			{ // Its most proberbly the closing bracket since its not the closing bracket
-				
-				printf("pushing closing\n");
-				node_t __opening_popped__ = pop(my_array); // __opening__ bracket
-				free(__opening_popped__);
-
-				while (!is_empty(my_array) && // array must not be empty, the character must be a closing bracket, and it must
-				       strcmp(is_parenthasis(my_array->top->value), "closing") != 0 &&
-				       is_operator(expr[i]))
-
-				{
-					/* 
-					 * What we're going to now do is walk the array untill the next found __closing__ character 
-					 * If we then find that said closing character we must stop walking the array and make sure to pop it.
-					 * */
-					
-				    	node_t popped = pop(my_array);
-
-
-					// TODO: Actuall parsing.
-				    	char __t_pop[] = {popped->value, '\0'};
-				    	strcat(parsed_expression, __t_pop);
-				    	free(popped);
-				}
-
-				node_t __closing_popped__ = pop(my_array); // __closing__ bracket
-				free(__closing_popped__);
-				printf("our changes are being shown...");
-			}
-
-			return 0;
-		} else 
-		{
-			printf("its never a valid parenthasis-> %s\n", is_parenthasis_and_type);
-		}
-
+                    is_parenthasis_and_type
+                ) */
                 while (!is_empty(my_array) && is_of_higher_order(my_array->top->value, expr[i] ))
                 {
                     node_t popped = pop(my_array);
 
                     char __t_pop[] = {popped->value, '\0'};
                     strcat(parsed_expression, __t_pop);
+
+                    printf("new string after append %s -> ", parsed_expression);
                     free(popped);
                 }
 
                 push(my_array, expr[i]);
-            } else
+            } 
+            else if(strcmp(is_parenthasis(expr[i]), "__test_invalid__") != 0) // its opening or close
+            {
+
+                // parenthasis check
+                char* is_parenthasis_and_type = is_parenthasis(expr[i]);
+
+                if ( is_parenthasis_and_type != NULL && strcmp(is_parenthasis_and_type,"__test_invalid__") !=0)
+                {
+                    printf("%s\n",is_parenthasis_and_type);
+                    if (strcmp(is_parenthasis_and_type,"opening") == 0)
+                    {
+                        printf("pushing opening\n");
+                        push(my_array,'('); // if its an opening parenthasis then push it
+        
+                        __print(&my_array->top, 0, 1, 1, "Hello world!");
+                    } 
+                    else
+                    { // Its most proberbly the closing bracket since its not the closing bracket
+                        
+                        printf("pushing closing\n");
+
+                        while (!is_empty(my_array) && // array must not be empty, the character must be a closing bracket, and it must
+                               strcmp(is_parenthasis(my_array->top->value), "opening") != 0)
+                        {
+                            /* 
+                             * What we're going to now do is walk the array untill the next found __closing__ character 
+                             * If we then find that said closing character we must stop walking the array and make sure to pop it.
+                             * */
+                            
+                                node_t popped = pop(my_array);
+                                __print(&my_array->top, 0, 1, 1, "Hello world 2!");
+
+                                //  TODO: Actuall parsing.
+                                char __t_pop[] = {popped->value, '\0'};
+                                strcat(parsed_expression, __t_pop);
+                                free(popped);
+                        }
+
+                        // node_t __opening_popped__ = pop(my_array); // __opening__ bracket // BUG: we never actually pushed the opening bracket onto the stack
+                        // free(__opening_popped__);
+                        node_t __closing_popped__ = pop(my_array); // __closing__ bracket
+                        free(__closing_popped__);
+
+                        printf("Should have popped finale parenthasis\n");
+                        __print(&my_array->top, 0, 1, 1, "Hello world 3!");
+                    }
+                } else 
+                {
+                    printf("not a parenthasis skipping -> %c %s\n",expr[i],is_parenthasis_and_type);
+                }
+            }
+            else // not an opperator
             {
                 char __t_expr[] = {expr[i], '\0'};
                 strcat(parsed_expression, __t_expr);
             }
 
         }
+
             
         while (!is_empty(my_array))
         {
@@ -166,6 +183,8 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
             free(popped);
         }
     
+        //__print(&my_array->top, 0, 1, 1, "test to make sure empty");
+
         return parsed_expression;
     } else 
     {

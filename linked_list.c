@@ -78,16 +78,24 @@ int insert_to_back(node_t* NODE_HEAD, int value)
     return 0;
 }
 
-void  __print(node_t* HEAD, int inverse, int __print_as_characters)
+void  __print(node_t* HEAD, int inverse, int __print_as_characters, int include_print_headers, char* optional_header_string)
 {
-
     node_t current =  *HEAD;
 
     //printf("%p \n",(void*)current);
     
+    char* to_be_used_as_strig = "";
+    if (optional_header_string == NULL)
+    {
+        to_be_used_as_strig = "NO HEADER STRING PROVIDED";
+    } 
+    else 
+    {
+        to_be_used_as_strig = optional_header_string;
+    }
 
     //printf("%p\n",current);
-
+    if (include_print_headers) printf("\n-------|| START (%s) ||-----------\n", to_be_used_as_strig);
     if (inverse) // -> we are allowed to just do this because 0 is falsely in C
     {
         // first count up then print backwards
@@ -100,6 +108,7 @@ void  __print(node_t* HEAD, int inverse, int __print_as_characters)
             printf(__print_as_characters ? "%c\n" : "%d\n", current->value);
             current = current->previous; // --> then back down and output
         }
+
     }
     else  // downwards //
     {
@@ -110,6 +119,7 @@ void  __print(node_t* HEAD, int inverse, int __print_as_characters)
             current = current->next; // --> traverse
         }
     }
+    if (include_print_headers) printf("\n-------|| END (%s) ||-----------\n", to_be_used_as_strig);
 }
 
 

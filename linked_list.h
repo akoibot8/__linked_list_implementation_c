@@ -61,4 +61,4 @@ int insert_to_back(node_t* NODE_HEAD, int value);
    
    you may also chooose how the list will be dispayed through the inverse booolean
 */
-void  __print(node_t* HEAD,int inverse, int __print_as_characters);
+void  __print(node_t* HEAD,int inverse, int __print_as_characters, int include_print_headers, char* optional_header_string);
