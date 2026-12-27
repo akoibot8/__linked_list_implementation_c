@@ -3,9 +3,6 @@
 
 #include "./linked_list.h"
 
-// TODO: this needs to be documented again
-// checkout the header file.
-
 node_t allocate_node()
 {
     return (node*)malloc(sizeof(node));
@@ -73,7 +70,6 @@ int insert_to_back(node_t* NODE_HEAD, int value)
     current->next = _t;
     _t->previous = current;
     _t->next = NULL;
-
 
     return 0;
 }

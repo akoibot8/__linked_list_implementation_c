@@ -9,7 +9,7 @@ int main()
     // TODO: prefix expressions
 
     char* my_expression = "2*(2+1)/2";
-    char* my_parsed_expression = parse_expression(my_expression, strlen(my_expression), "postfix");
+    char* my_parsed_expression = parse_expression(my_expression, strlen(my_expression), "prefix");
     
     printf("%s %s\n" ,"parsed expression -> ", my_parsed_expression);
 

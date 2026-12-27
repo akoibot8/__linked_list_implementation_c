@@ -13,7 +13,7 @@ int main()
     push(my_linked_list_array, 3);
     push(my_linked_list_array, 4);
 
-    __print(&my_linked_list_array->top, 1, 0);
+    __print(&my_linked_list_array->top, 1, 0, 1, "linked_list_array_test");
 
     /*  NOTE:
         We know that HEAD is always overwritten whenever
