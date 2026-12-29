@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "parse_expression.h"
+#include "linked_list.h"
 #include "linked_list_array.h"
 
 /* DONE
@@ -20,7 +21,7 @@ int is_operator(int character)
         return 0;
     }
 
-    return strchr("*-+/", character) != NULL;
+    return strchr("*-^+/", character) != NULL;
     //return (char[]){'*', '-', '+', '/'}[character]? 1 : 0;
 }
 
@@ -59,10 +60,15 @@ int get_operator_weight(char op)
     }
 }
 
-int is_of_higher_order(char char_1, char char_2)
+int is_of_higher_precedence(char char_1, char char_2, int allow_equal_precedence)
 {
-    if (char_1 == '^' && char_2 == '^') return 0;
-    return get_operator_weight(char_1) >= get_operator_weight(char_2);
+    if (char_1 == '^' && char_2 == '^') {
+        allow_equal_precedence = !allow_equal_precedence;
+    }
+    int char1_weight = get_operator_weight(char_1);
+    int char2_weight = get_operator_weight(char_2);
+
+    return (char1_weight > char2_weight) || (allow_equal_precedence && char1_weight == char2_weight);
 }
 
 char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
@@ -86,7 +92,7 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
        we are to now scan the expression from L -> R if we want 
        infix notation, else R -> L.
     */
-    
+    //printf("expression: %s %c\n", expr, expr[8]);
     printf("%s %d\n", "string length -> ", expr_len);
     if (!strcmp(parse_operation_type, "postfix"))
     {
@@ -102,7 +108,7 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
 
                     is_parenthasis_and_type
                 ) */
-                while (!is_empty(my_array) && is_of_higher_order(my_array->top->value, expr[i] ))
+                while (!is_empty(my_array) && is_of_higher_precedence(my_array->top->value, expr[i], 1))
                 {
                     node_t popped = pop(my_array);
 
@@ -188,22 +194,19 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
         return parsed_expression;
     } else if (!strcmp(parse_operation_type, "prefix"))
     {
-        char operator_string[] = {'\0'};
-
-        for (int i=expr_len; i>=0; --i)
+        for (int i=expr_len-1; i>=0; i--)
         {
                 
             printf("i = %d, expr[i] = %c\n", i,expr[i]);
 
             if (is_operator(expr[i])) 
             {
-
-                while (!is_empty(my_array) && is_of_higher_order(my_array->top->value, expr[i] ))
+                while (!is_empty(my_array) && is_of_higher_precedence(my_array->top->value, expr[i], 0))
                 {
                     node_t popped = pop(my_array);
 
                     char __t_pop[] = {popped->value, '\0'};
-                    strcat(operator_string, __t_pop);
+                    strcat(parsed_expression, __t_pop);
 
                     printf("new string after append %s -> ", parsed_expression);
                     free(popped);
@@ -216,21 +219,21 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
             {
                 char* parenthasis_type = is_parenthasis(expr[i]);
 
-                if (strcmp(parenthasis_type,"opening"))
+                if (strcmp(parenthasis_type,"closing") == 0)
                 {
+                    printf("pushing %c", expr[i]);
                     push(my_array, expr[i]);
-                } else  // it must be closing
+                } else  // it must be opening
                 {
                     while (!is_empty(my_array) && // array must not be empty, the character must be a closing bracket, and it must
-                           strcmp(is_parenthasis(my_array->top->value), "opening") != 0)
+                           strcmp(is_parenthasis(my_array->top->value), "closing") != 0)
                     {
                         /* 
                          * What we're going to now do is walk the array untill the next found __closing__ character 
                          * If we then find that said closing character we must stop walking the array and make sure to pop it.
                          * */
-                        
-                            node_t popped = pop(my_array);
                             __print(&my_array->top, 0, 1, 1, "Hello world 2!");
+                            node_t popped = pop(my_array);
 
                             //  TODO: Actuall parsing.
                             char __t_pop[] = {popped->value, '\0'};
@@ -264,7 +267,7 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
             ///__print(&my_array->top, 0, 1, 1, "Hello world 2!");
             //  TODO: Actuall parsing.
             char __t_pop[] = {popped->value, '\0'};
-            strcat(operator_string, __t_pop);
+            strcat(parsed_expression, __t_pop);
             free(popped);
         }
 
@@ -276,8 +279,9 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
 
             /*+2232
         */      
+
     
         //strcat(parsed_expression,operator_string);
-        return parsed_expression;
+        return reverse_string_via_linked_list(parsed_expression);
     }
 }

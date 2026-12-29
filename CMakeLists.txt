@@ -18,9 +18,11 @@ add_executable(balance_test
     #linked_list_array.c
 #)
 
+
 add_executable(expression_test
     _test_parse_expression.c
     parse_expression.c
     linked_list.c
+    reverse_string.c
     linked_list_array.c
 )

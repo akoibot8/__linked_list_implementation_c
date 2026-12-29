@@ -28,15 +28,17 @@ char* parse_expression(char* expr,int expr_len,char* parse_operation_type);
 int is_operator(int character);
 
 /*
-    checks if char one is of higher orer to char two.
+    checks if char one is of higher precedence to char two.
     by higer order im just talking about bedmas order, for example, according to bedmas the order is as follows
     brackets -> exponets -> multiplication -> division -> adition -> subtraction
        ()   -->   ^     -->       *       -->    /    -->   +    -->     -
     
     @param char_1 char -> the first character, prob HEAD -> this must be checked first because it must go from highest to lowers and one of higher may already be on the stack
     @param char_1 char -> the second character, str[n] 
+    @param allow_equal_precedence char -> this is for when your using prefix, prefix does not allow for equal precedence, if this is 1 then if operators are equal 1 is returned
+    @return boolean -> whether or not its of equal precedence
 */
-int is_of_higher_order(char char_1, char char_2);
+int is_of_higher_precedence(char char_1, char char_2, int do_not_allow_equal_precedence);
 
 /*
     gets the weight of the given operator string in regards to bedmas
