@@ -45,6 +45,7 @@ char* is_parenthasis(char character)
 	return 0;
 }
 
+
 int get_operator_weight(char op)
 { 
     switch (op) {
@@ -91,7 +92,8 @@ char* parse_expression(char *expr,int expr_len, char *parse_operation_type)
     /*
        we are to now scan the expression from L -> R if we want 
        infix notation, else R -> L.
-    */
+    */ 
+
     //printf("expression: %s %c\n", expr, expr[8]);
     printf("%s %d\n", "string length -> ", expr_len);
     if (!strcmp(parse_operation_type, "postfix"))

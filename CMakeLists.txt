@@ -12,6 +12,14 @@ add_executable(balance_test
     linked_list_array.c
 )
 
+    
+
+
+add_executable(stack_test
+    stack.c
+    stack_test.c
+)
+
 #add_executable(reverse_string_test
     #reverse_string.c
     #linked_list.c

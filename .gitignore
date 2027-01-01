@@ -1,4 +1,5 @@
 build/
+build-debug/
 #annoying swap files
 *.sw[a-p]
 *~
